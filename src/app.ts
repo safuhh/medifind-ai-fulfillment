@@ -1,20 +1,39 @@
 import express, { Application, Request, Response } from "express";
 import cors from "cors";
+import helmet from "helmet";
+import rateLimit from "express-rate-limit";
 import dotenv from "dotenv";
 import fulfillmentRoutes from "./routes/fulfillment.routes";
 import pharmacyRoutes from "./routes/pharmacy.routes";
 import { errorHandler } from "./middleware/error.middleware";
 
-// Initialize environment variables
 dotenv.config();
 
 const app: Application = express();
 
-// Standard middlewares
-app.use(cors());
-app.use(express.json());
+app.use(helmet());
+app.use(
+  cors({
+    origin: process.env.CLIENT_URL || "http://localhost:3000",
+    credentials: true,
+  })
+);
 
-// Basic service status ping
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 100,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    status: 429,
+    message: "Too many requests from this IP, please try again after 15 minutes",
+  },
+});
+app.use(limiter);
+
+app.use(express.json({ limit: "10mb" }));
+app.use(express.urlencoded({ extended: true, limit: "10mb" }));
+
 app.get("/health", (req: Request, res: Response) => {
   res.status(200).json({
     status: "up",

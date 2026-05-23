@@ -27,12 +27,12 @@ export const connectDB = async (): Promise<void> => {
         resolve();
       });
       mainConnection.once("error", (err) => {
-        console.error(`❌ [Main Database] Connection Error:`, err);
+        console.error(`[Main Database] Connection Error:`, err);
         reject(err);
       });
     });
   } catch (error) {
-    console.error(`❌ [Database] Connection Error:`, error);
+    console.error(`[Database] Connection Error:`, error);
     process.exit(1);
   }
 };
