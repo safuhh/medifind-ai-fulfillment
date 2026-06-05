@@ -12,7 +12,6 @@ export const mainConnection = mongoose.createConnection(mainMongoURI);
 
 export const connectDB = async (): Promise<void> => {
   try {
-    // Establish default connection for the local microservice database
     await mongoose.connect(mongoURI);
     console.log(`📡 [Fulfillment Database] Connected to local fulfillment DB`);
 
